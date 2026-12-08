@@ -1,4 +1,4 @@
-# PromptFoo: LLM Translation Testing
+LLM Translation Testing
 
 Automated tests for LLM translation quality, built with [Promptfoo](https://promptfoo.dev). The same translation tasks run across several models and prompt variants, and the outputs are scored automatically instead of being checked by hand.
 
