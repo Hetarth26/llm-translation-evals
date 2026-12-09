@@ -13,7 +13,7 @@ Array-based test generation. The `language` and `input` arrays expand into every
 - **Languages:** French, German, Spanish, Italian, Portuguese
 - **Phrases:** "Hello world", "Good morning", "How are you?", "Thank you very much", "See you later"
 
-Each output is graded by an `llm-rubric` assertion. A second model judges whether the translation is correct, and anything below a 0.7 score fails.
+Each output is graded by an `llm-rubric` assertion. A second model judges whether the translation is correct. 
 
 **25 language × phrase combinations × 2 prompts × 3 models = 150 test cases from about 30 lines of config.**
 
