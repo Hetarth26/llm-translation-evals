@@ -80,6 +80,35 @@ View the results in a side-by-side comparison grid:
 npx promptfoo@latest view
 ```
 
+## Results
+
+Single run on 9 Dec 2026 (Promptfoo 0.127.0), three models and two prompts. Treat these as indicative, not statistically strong.
+
+### Suite 1: LLM judge (150 phrase tests + 18 product-name tests)
+
+**168 of 168 passed.** Every model passed all 28 tests under both prompts, and all 18 product-name checks kept "Spotify" and "iPhone" unchanged. The judge accepted every output, including long answers with explanations, so it is a lenient check.
+
+### Suite 2: similarity to a reference translation (54 tests)
+
+| Model | Role prompt | Vague prompt | Total |
+|---|---|---|---|
+| gpt-4.1-mini | 9/9 | 9/9 | **18/18** |
+| gpt-4.1 | 5/9 | 4/9 | **9/18** |
+| claude-sonnet-5 | 5/9 | 2/9 | **7/18** |
+
+34 of 54 passed. "How are you?" failed most (8/18 passed), because it has formal and informal forms.
+
+### What the failures show
+
+- **Most failures were verbosity, not wrong translations.** 18 of the 20 failures were correct translations wrapped in explanations, alternatives or extra punctuation. gpt-4.1-mini returned only the translation (about 12 characters on average). Claude Sonnet 5 averaged 57 characters with the role prompt and 117 with the vague one.
+- **Two failures were real register drift.** Claude Sonnet 5 led with the formal "Comment allez-vous ?" for French "How are you?" under both prompts, while the reference is informal.
+- **Prompt wording changes register.** For "Open the Spotify app on your iPhone" in French, the role prompt produced the formal "Ouvrez... votre" from gpt-4.1-mini and Claude, while the vague prompt produced the informal "Ouvre... ton".
+- **The two suites measure different things.** The same outputs scored 100% with the judge and 63% with similarity. A similarity check against one reference penalises correct answers that are wordy, so this suite partly measures instruction-following, not translation quality alone.
+
+### Limits
+
+Five short phrases, three languages in the similarity suite, one reference per phrase, one run. A "return only the translation" instruction in the prompt would separate verbosity from translation quality, and is the next step.
+
 ## What I learned
 
 - **Exact-match assertions don't work for translation.** Semantic similarity against a reference, plus an LLM judge, gives far more useful signal than string comparison.
