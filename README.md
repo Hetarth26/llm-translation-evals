@@ -86,7 +86,7 @@ Single run on 9 Dec 2026 (Promptfoo 0.127.0), three models and two prompts. Trea
 
 ### Suite 1: LLM judge (150 phrase tests + 18 product-name tests)
 
-**168 of 168 passed.** Every model passed all 28 tests under both prompts, and all 18 product-name checks kept "Spotify" and "iPhone" unchanged. The judge accepted every output, including long answers with explanations, so it is a lenient check.
+168 of 168 passed. Every model passed all 28 tests under both prompts, and all 18 product-name checks kept "Spotify" and "iPhone" unchanged. The judge scored each translation from 0 to 1 against a 0.7 pass mark. 148 of 150 scored a perfect 1.0, and the lowest was 0.9. These are short, easy phrases, so a clean sweep is expected and says little about harder text. Suite 2 is where the models differ.
 
 ### Suite 2: similarity to a reference translation (54 tests)
 
