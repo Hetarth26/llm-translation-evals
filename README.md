@@ -13,7 +13,7 @@ Array-based test generation. The `language` and `input` arrays expand into every
 - **Languages:** French, German, Spanish, Italian, Portuguese
 - **Phrases:** "Hello world", "Good morning", "How are you?", "Thank you very much", "See you later"
 
-Each output is graded by an `llm-rubric` assertion. A second model judges whether the translation is correct. 
+Each output is graded by an `llm-rubric` assertion. Each output is graded by an llm-rubric assertion, judged by Claude Opus 5.5, scoring 0 to 1 against a 0.7 pass mark.
 
 **25 language × phrase combinations × 2 prompts × 3 models = 150 test cases from about 30 lines of config.**
 
@@ -29,7 +29,7 @@ Scenario-based tests with a known-good reference translation for each language:
 
 Each output is compared with the reference using a `similar` assertion (embedding similarity, threshold 0.90). This catches translations that are technically correct but drift from the expected wording or register. For example, the references for "How are you?" use the informal form, so an output that switches to the formal *¿Cómo está usted?* or *Wie geht es Ihnen?* scores lower and gets flagged.
 
-**3 languages × 3 phrases × 2 prompts × 3 models = 54 test cases.**
+"3 languages (Spanish, French, German; a subset of Suite 1's five)".
 
 ### 3. Product-name preservation (`PromptFooConfig.yaml`)
 
@@ -82,11 +82,11 @@ npx promptfoo@latest view
 
 ## Results
 
-Single run on 9 Dec 2026 (Promptfoo 0.127.0), three models and two prompts. Treat these as indicative, not statistically strong.
+Single run on 9 Dec 2026
 
 ### Suite 1: LLM judge (150 phrase tests + 18 product-name tests)
 
-168 of 168 passed. Every model passed all 28 tests under both prompts, and all 18 product-name checks kept "Spotify" and "iPhone" unchanged. The judge scored each translation from 0 to 1 against a 0.7 pass mark. 148 of 150 scored a perfect 1.0, and the lowest was 0.9. These are short, easy phrases, so a clean sweep is expected and says little about harder text. Suite 2 is where the models differ.
+168 of 168 passed. Every model passed all 28 tests under both prompts, and all 18 product-name checks kept "Spotify" and "iPhone" unchanged. The judge (Claude Opus 5.5) scored each translation from 0 to 1 against a 0.7 pass mark. 134 of 150 scored a perfect 1.0, and the lowest was exactly 0.7, which only just passed. These are short, easy phrases, so a clean sweep is expected and says little about harder text. Suite 2 is where the models differ.
 
 ### Suite 2: similarity to a reference translation (54 tests)
 
@@ -104,10 +104,12 @@ Single run on 9 Dec 2026 (Promptfoo 0.127.0), three models and two prompts. Trea
 - **Two failures were real register drift.** Claude Sonnet 5 led with the formal "Comment allez-vous ?" for French "How are you?" under both prompts, while the reference is informal.
 - **Prompt wording changes register.** For "Open the Spotify app on your iPhone" in French, the role prompt produced the formal "Ouvrez... votre" from gpt-4.1-mini and Claude, while the vague prompt produced the informal "Ouvre... ton".
 - **The two suites measure different things.** The same outputs scored 100% with the judge and 63% with similarity. A similarity check against one reference penalises correct answers that are wordy, so this suite partly measures instruction-following, not translation quality alone.
+- The judge passed wordy outputs like "Good morning in French is: **Bonjour**", which is why Suite 1 stays at 100% while Suite 2 flags them.
+- The one score at the pass mark (0.7) was Claude Sonnet 5 on German "Thank you very much". It gave a correct "Vielen Dank" plus an invented formal variant, "Vielen Dank schön", which the judge flagged as non-standard German. So the judge caught a real error, not just a wording difference.
 
 ### Limits
 
-Five short phrases, three languages in the similarity suite, one reference per phrase, one run. A "return only the translation" instruction in the prompt would separate verbosity from translation quality, and is the next step.
+Five short phrases (three in the similarity suite), three languages in the similarity suite, one reference per phrase, one run. The judge (Claude Opus 5.5) is from the same vendor as one tested model, so a cross-vendor judge would be a further check. A "return only the translation" instruction in the prompt would separate verbosity from translation quality, and is the next step.
 
 ## What I learned
 
